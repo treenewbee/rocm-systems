@@ -73,12 +73,12 @@ function(gen_kernel_bc TARGET_ID INPUT_FILE OUTPUT_FILE)
   endif()
   separate_arguments(CLANG_ARG_LIST UNIX_COMMAND
     "-O2 -x cl -Xclang -finclude-default-header -cl-denorms-are-zero -cl-std=CL2.0
-    -target amdgcn-amd-amdhsa -mcpu=${TARGET_ID} -mcode-object-version=4 ${WIN_CL_COMPILE_OPTION}
+    -target amdgcn-amd-amdhsa -mcpu=${TARGET_ID} -mcode-object-version=4 --rocm-device-lib-path=/opt/rocm/lib/llvm/amdgcn/bitcode ${WIN_CL_COMPILE_OPTION}
     -o ${OUTPUT_FILE} ${INPUT_FILE}")
 
   ## Add custom command to produce a code object file.
   ## This depends on the kernel source file & compiler.
-  add_custom_command(OUTPUT ${OUTPUT_FILE} COMMAND clang ${CLANG_ARG_LIST}
+  add_custom_command(OUTPUT ${OUTPUT_FILE} COMMAND /opt/rocm/bin/amdclang ${CLANG_ARG_LIST}
     DEPENDS ${INPUT_FILE} clang
     COMMENT "BUILDING bitcode for ${OUTPUT_FILE}..."
     VERBATIM)
